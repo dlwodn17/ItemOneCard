@@ -140,6 +140,7 @@ class OneCardGame {
     this.attackstack = 0;
     this.lastAttackerId = null;
     this.firstOneCardCallerId = null;
+    this.timeBombs = [];
     this.undirection = false; // false: 시계, true: 반시계
     this.currentshape = null;
     this.turnTimeLimit = 15;
@@ -166,6 +167,9 @@ class OneCardGame {
       this.deck.push({ type: 'item', shape: 'item', number: 102, itemType: 'emergency_escape', name: '긴급탈출' });
       this.deck.push({ type: 'item', shape: 'item', number: 103, itemType: 'swap', name: '스왑' });
       this.deck.push({ type: 'item', shape: 'item', number: 104, itemType: 'shuffle_seats', name: '자리바꾸기' });
+      this.deck.push({ type: 'item', shape: 'item', number: 105, itemType: 'time_bomb', name: '시한폭탄' });
+      this.deck.push({ type: 'item', shape: 'item', number: 106, itemType: 'angel', name: '천사카드' });
+      this.deck.push({ type: 'item', shape: 'item', number: 107, itemType: 'global_shuffle', name: '전체셔플' });
     }
   }
 
@@ -189,6 +193,7 @@ class OneCardGame {
     this.attackstack = 0;
     this.lastAttackerId = null;
     this.firstOneCardCallerId = null;
+    this.timeBombs = [];
     this.undirection = false;
     this.currentshape = null;
     this.turnTimeLimit = this.customRules.turnTimeLimit;
@@ -323,7 +328,8 @@ class OneCardGame {
     if (overResult.isOver) return { success: true, overResult };
 
     this.turnTimeLimit = 15;
-    this.nextTurn(1);
+    const bombOver = this.nextTurn(1);
+    if (bombOver && bombOver.isOver) return { success: true, overResult: bombOver };
     return { success: true, timeout: true, targetId: currentPlayer.id };
   }
 
@@ -362,7 +368,8 @@ class OneCardGame {
     if (overResult.isOver) return { success: true, overResult };
 
     this.turnTimeLimit = 15;
-    this.nextTurn(1);
+    const bombOver = this.nextTurn(1);
+    if (bombOver && bombOver.isOver) return { success: true, overResult: bombOver };
     return { success: true };
   }
 
@@ -417,13 +424,17 @@ class OneCardGame {
     const overResult = this.gameOver();
     if (overResult.isOver) return { success: true, overResult };
 
+    let bombOver = null;
     if (turnAction === 'skip') {
-      this.nextTurn(2);
+      bombOver = this.nextTurn(2);
     } else if (turnAction === 'reflect') {
-      this.nextTurn(1, -1);
-    } else if (turnAction !== 'keep_turn') {
-      this.nextTurn(1);
+      bombOver = this.nextTurn(1, -1);
+    } else if (turnAction === 'keep_turn') {
+      bombOver = this.processTimeBombs();
+    } else {
+      bombOver = this.nextTurn(1);
     }
+    if (bombOver && bombOver.isOver) return { success: true, overResult: bombOver };
     return { success: true };
   }
 
@@ -445,6 +456,9 @@ class OneCardGame {
   }
 
   canDefend(card, topCard) {
+    if (card.itemType === 'angel') {
+      return true; // 모든 종류의 공격(반사 포함) 방어 가능
+    }
     if (topCard.itemType === 'reflect') {
       return false; // 일반 방어 불가 (추후 천사카드 등으로만 방어 가능)
     }
@@ -509,6 +523,41 @@ class OneCardGame {
           [this.playerzone[i], this.playerzone[j]] = [this.playerzone[j], this.playerzone[i]];
         }
         this.currentturn = this.playerzone.findIndex(p => p.socketId === currentSocketId);
+        return;
+      }
+      if (card.itemType === 'time_bomb') {
+        const rightIdx = this.getRightAliveIndex(playerIndex);
+        if (rightIdx !== -1) {
+          const turns = Math.floor(Math.random() * 5) + 3; // 3~7턴 랜덤 (비공개)
+          this.timeBombs.push({
+            holderSocketId: this.playerzone[rightIdx].socketId,
+            remainingTurns: turns
+          });
+        }
+        return;
+      }
+      if (card.itemType === 'angel') {
+        if (this.attackstack > 0) this.attackstack = 0;
+        return;
+      }
+      if (card.itemType === 'global_shuffle') {
+        const handCounts = this.playerzone.map(p => p.hand.length);
+        const pool = [...this.deck];
+        for (const p of this.playerzone) {
+          pool.push(...p.hand);
+          p.hand = [];
+        }
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+        for (let i = 0; i < this.playerzone.length; i++) {
+          for (let k = 0; k < handCounts[i]; k++) {
+            if (pool.length > 0) this.playerzone[i].hand.push(pool.pop());
+          }
+          this.checkOneCard(i);
+        }
+        this.deck = pool;
         return;
       }
       return;
@@ -595,6 +644,7 @@ class OneCardGame {
     player.isEliminated = true;
     player.onecard = false;
     player.onecardCalled = false;
+    this.timeBombs = this.timeBombs.filter(b => b.holderSocketId !== socketId);
     if (player.hand.length > 0) {
       this.submitzoneCards.unshift(...player.hand);
       player.hand = [];
@@ -606,7 +656,8 @@ class OneCardGame {
     // 퇴장한 플레이어의 턴이었다면 다음 생존 플레이어로 턴 전환
     if (this.currentturn === playerIndex) {
       this.turnTimeLimit = 15;
-      this.nextTurn(1);
+      const bombOver = this.nextTurn(1);
+      if (bombOver && bombOver.isOver) return { success: true, overResult: bombOver };
     }
     return { success: true, overResult: { isOver: false } };
   }
@@ -684,8 +735,55 @@ class OneCardGame {
     return { isOver: false };
   }
 
+  getRightAliveIndex(fromIndex) {
+    const total = this.playerzone.length;
+    for (let offset = 1; offset < total; offset++) {
+      const idx = (fromIndex + offset) % total;
+      if (!this.playerzone[idx].isEliminated) return idx;
+    }
+    return -1;
+  }
+
+  processTimeBombs() {
+    const currentPlayer = this.playerzone[this.currentturn];
+    if (!currentPlayer || currentPlayer.isEliminated || this.timeBombs.length === 0) {
+      return { isOver: false };
+    }
+
+    const remainingBombs = [];
+    let exploded = false;
+
+    for (const bomb of this.timeBombs) {
+      if (bomb.holderSocketId === currentPlayer.socketId) {
+        bomb.remainingTurns -= 1;
+        if (bomb.remainingTurns <= 0) {
+          exploded = true;
+          for (let i = 0; i < 7; i++) {
+            if (this.deck.length === 0) this.shuffle();
+            if (this.deck.length === 0) break;
+            currentPlayer.hand.push(this.deck.pop());
+          }
+          continue;
+        }
+      }
+      remainingBombs.push(bomb);
+    }
+
+    this.timeBombs = remainingBombs;
+
+    if (exploded) {
+      this.checkOneCard(this.currentturn);
+      const overResult = this.gameOver();
+      if (overResult.isOver) return overResult;
+      if (currentPlayer.isEliminated) {
+        return this.nextTurn(1);
+      }
+    }
+    return { isOver: false };
+  }
+
   nextTurn(stepCount = 1, direction = 1) {
-    if (!this.playerzone.some(p => !p.isEliminated)) return;
+    if (!this.playerzone.some(p => !p.isEliminated)) return { isOver: false };
     const total = this.playerzone.length;
     const step = (this.undirection ? -1 : 1) * direction;
     let remain = stepCount;
@@ -695,6 +793,7 @@ class OneCardGame {
       if (!this.playerzone[nextIdx].isEliminated) remain--;
     }
     this.currentturn = nextIdx;
+    return this.processTimeBombs();
   }
 
   // 개별 플레이어 본인 손패 조회 (개인 소켓 전송용)
@@ -735,7 +834,8 @@ class OneCardGame {
         cardCount: p.hand.length,
         onecard: p.onecard,
         onecardCalled: p.onecardCalled,
-        isEliminated: p.isEliminated
+        isEliminated: p.isEliminated,
+        hasTimeBomb: this.timeBombs.some(b => b.holderSocketId === p.socketId)
       }))
     };
   }
