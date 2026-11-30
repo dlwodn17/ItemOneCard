@@ -526,14 +526,11 @@ class OneCardGame {
         return;
       }
       if (card.itemType === 'time_bomb') {
-        const rightIdx = this.getRightAliveIndex(playerIndex);
-        if (rightIdx !== -1) {
-          const turns = Math.floor(Math.random() * 5) + 3; // 3~7턴 랜덤 (비공개)
-          this.timeBombs.push({
-            holderSocketId: this.playerzone[rightIdx].socketId,
-            remainingTurns: turns
-          });
-        }
+        const turns = Math.floor(Math.random() * 5) + 3; // 3~7턴 랜덤 (비공개)
+        this.timeBombs.push({
+          holderSocketId: this.playerzone[playerIndex].socketId,
+          remainingTurns: turns
+        });
         return;
       }
       if (card.itemType === 'angel') {
@@ -644,7 +641,6 @@ class OneCardGame {
     player.isEliminated = true;
     player.onecard = false;
     player.onecardCalled = false;
-    this.timeBombs = this.timeBombs.filter(b => b.holderSocketId !== socketId);
     if (player.hand.length > 0) {
       this.submitzoneCards.unshift(...player.hand);
       player.hand = [];
@@ -754,17 +750,16 @@ class OneCardGame {
     let exploded = false;
 
     for (const bomb of this.timeBombs) {
-      if (bomb.holderSocketId === currentPlayer.socketId) {
-        bomb.remainingTurns -= 1;
-        if (bomb.remainingTurns <= 0) {
-          exploded = true;
-          for (let i = 0; i < 7; i++) {
-            if (this.deck.length === 0) this.shuffle();
-            if (this.deck.length === 0) break;
-            currentPlayer.hand.push(this.deck.pop());
-          }
-          continue;
+      bomb.holderSocketId = currentPlayer.socketId;
+      bomb.remainingTurns -= 1;
+      if (bomb.remainingTurns <= 0) {
+        exploded = true;
+        for (let i = 0; i < 7; i++) {
+          if (this.deck.length === 0) this.shuffle();
+          if (this.deck.length === 0) break;
+          currentPlayer.hand.push(this.deck.pop());
         }
+        continue;
       }
       remainingBombs.push(bomb);
     }
