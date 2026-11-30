@@ -1974,51 +1974,97 @@
             }
         }
 
-        /* 원카드 버튼 관련 팝업 */
-        #onecard-notice-dialog {
-            width: min(360px, calc(100% - 32px));
-            border-radius: 18px;
-            text-align: center;
-            word-break: keep-all;
-            box-shadow: 0 20px 60px #203b5733;
+        .item-bomb {
+            --item-ink: #a83d32;
+            --item-soft: #ffe9e1;
+            --item-line: #e9a89d;
         }
 
-        #onecard-notice-title {
-            font-size: 18px;
+        .item-angel {
+            --item-ink: #7e631e;
+            --item-soft: #faf1d1;
+            --item-line: #deca89;
         }
 
-        #onecard-notice-dialog .dialog-hint {
-            margin-bottom: 12px;
-            font-size: 13px;
-            line-height: 1.65;
+        .item-global-shuffle {
+            --item-ink: #4b5597;
+            --item-soft: #e8edff;
+            --item-line: #aab6e3;
+        }
+        
+        :is(.item-bomb, .item-angel, .item-global-shuffle) .item-emblem::before,
+        :is(.item-bomb, .item-angel, .item-global-shuffle) .item-emblem::after {
+            content: '';
+            position: absolute;
+            box-sizing: border-box;
         }
 
-        @media (prefers-reduced-motion: no-preference) {
-            #onecard-notice-dialog[open] {
-                animation: game-result-appear .25s ease-out;
-            }
+        .item-bomb .item-emblem::before {
+            inset: 9px 7px 5px;
+            border: 2px solid currentColor;
+            border-radius: 50%;
+            background:
+                linear-gradient(currentColor, currentColor) center 33% / 2px 6px no-repeat,
+                linear-gradient(currentColor, currentColor) 67% center / 5px 2px no-repeat,
+                #fff8f4;
         }
 
-        /* 초대코드 복사 UI */
-        .invite-code-actions {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
+        .item-bomb .item-emblem::after {
+            top: 5px;
+            right: 5px;
+            width: 8px;
+            height: 8px;
+            border-top: 2px solid currentColor;
+            border-left: 2px solid currentColor;
+            border-radius: 6px 0 0;
+            transform: rotate(24deg);
         }
 
-        .invite-copy-button {
-            padding: 3px 8px;
-            font-size: 12px;
-            line-height: 1.4;
-            white-space: nowrap;
+        .item-angel .item-emblem::before {
+            inset: 5px 9px auto;
+            height: 7px;
+            border: 2px solid currentColor;
+            border-radius: 50%;
         }
 
-        .invite-copy-status {
-            min-width: 4.5em;
-            color: var(--blue);
-            font-size: 11px;
-            font-weight: 700;
-            white-space: nowrap;
+        .item-angel .item-emblem::after {
+            inset: 14px 4px 6px;
+            background: currentColor;
+            clip-path: polygon(
+                0 0, 24% 10%, 38% 25%, 50% 65%, 62% 25%, 76% 10%, 100% 0,
+                96% 30%, 84% 44%, 91% 50%, 76% 66%, 80% 73%, 59% 100%,
+                50% 81%, 41% 100%, 20% 73%, 24% 66%, 9% 50%, 16% 44%, 4% 30%
+            );
+        }
+
+        .item-global-shuffle .item-emblem::before,
+        .item-global-shuffle .item-emblem::after,
+        .item-global-shuffle .item-symbol {
+            box-sizing: border-box;
+            width: 12px;
+            height: 18px;
+            border: 1.5px solid currentColor;
+            border-radius: 2px;
+            background: #f7f8ff;
+        }
+
+        .item-global-shuffle .item-emblem::before {
+            top: 9px;
+            left: 6px;
+            transform: rotate(-25deg);
+        }
+
+        .item-global-shuffle .item-emblem::after {
+            top: 9px;
+            right: 6px;
+            transform: rotate(25deg);
+        }
+
+        .item-global-shuffle .item-symbol {
+            display: grid;
+            place-items: center;
+            font: 700 9px/1 'Segoe UI Symbol', sans-serif;
+            transform: translateY(-1px);
         }
     </style>
 </head>
@@ -2072,6 +2118,10 @@
                             <small>나</small>
                         </li>
                     </ul>
+                    <div class="online-bgm-footer">
+                        <button type="button" id="toggle-bgm" onclick="BgmPlayer.toggle()" class="bgm-text-toggle">🎵
+                            BGM ON</button>
+                    </div>
                 </section>
             </aside>
 
@@ -2347,16 +2397,6 @@
         </button>
     </dialog>
 
-    <dialog id="onecard-notice-dialog" aria-labelledby="onecard-notice-title" aria-describedby="onecard-notice-description">
-        <div class="game-result-card" aria-hidden="true">!</div>
-        <h2 id="onecard-notice-title">지금은 원카드를 외칠 수 없어요</h2>
-        <p id="onecard-notice-description" class="dialog-hint">
-            손패가 1장이고 아직 원카드를 외치지 않은 사람이 있을 때
-            사용할 수 있어요.
-        </p>
-        <button id="close-onecard-notice" class="button primary dialog-submit" type="button" autofocus>확인</button>
-    </dialog>
-
     <!-- 규칙 변경창 HTML -->
     <dialog id="rules-dialog" aria-labelledby="rules-title">
         <div class="dialog-heading">
@@ -2456,7 +2496,7 @@
         );
         const MAX_PLAYERS = 4;
         const MAX_CAPACITY = 6;
-        const me = {id: 'user_' + Math.random().toString(36).substr(2, 9), name: '플레이어_' + Math.floor(Math.random() * 100)};
+        const me = { id: 'user_' + Math.random().toString(36).substr(2, 9), name: '플레이어_' + Math.floor(Math.random() * 100) };
         const state = {
             screen: 'lobby',
             currentRoom: null,
@@ -2514,12 +2554,6 @@
         // 2. 현재 데이터를 화면에 표시.
         function showScreen(screen, focus = true) {
             state.screen = screen;
-
-            const notice = $('onecard-notice-dialog');
-            if (screen !== 'game' && notice.open) {
-                notice.close();
-            }
-
             document.querySelectorAll('[data-screen]').forEach(section => {
                 section.hidden = section.dataset.screen !== screen;
             });
@@ -2532,7 +2566,7 @@
             }
 
             if (focus) {
-                $(screen === 'lobby' ? 'lobby-title' : 'waiting-title').focus({preventScroll: true});
+                $(screen === 'lobby' ? 'lobby-title' : 'waiting-title').focus({ preventScroll: true });
             }
         }
 
@@ -2590,40 +2624,11 @@
             $('waiting-title').textContent = room.title;
 
             if (room.isPrivate && room.inviteCode) {
-                const inviteCode = room.inviteCode;
-
-                if ($('invite-code-value')?.textContent !== inviteCode) {
-                    $('waiting-number').innerHTML = `
-            <span class="invite-code-line">
-                <span class="muted">커스텀 방 · 초대 코드</span>
-                <span class="invite-code-actions">
-                    <strong class="invite-code-badge" id="invite-code-value">${escapeHTML(inviteCode)}</strong>
-                    <button class="button invite-copy-button" id="copy-invite-code"
-                        type="button" aria-label="초대 코드 복사">복사</button>
-                    <span class="invite-copy-status" id="invite-copy-status" role="status"></span>
-                </span>
-            </span>`;
-
-                    const status = $('invite-copy-status');
-                    let copyStatusTimer;
-
-                    $('copy-invite-code').addEventListener('click', async event => {
-                        event.stopPropagation(); // 복사 클릭이 채팅 전송 처리로 넘어가지 않게 함
-
-                        let message = '복사 완료';
-                        try {
-                            await navigator.clipboard.writeText(inviteCode);
-                        } catch {
-                            message = '복사 실패';
-                        }
-
-                        clearTimeout(copyStatusTimer);
-                        status.textContent = message;
-                        copyStatusTimer = setTimeout(() => {
-                            status.textContent = '';
-                        }, 2000);
-                    });
-                }
+                $('waiting-number').innerHTML = `
+                    <span class="invite-code-line">
+                        <span class="muted">커스텀 방 · 초대 코드</span>
+                        <strong class="invite-code-badge" id="invite-code-value">${escapeHTML(room.inviteCode)}</strong>
+                    </span>`;
             } else {
                 $('waiting-number').textContent = `ROOM ${room.id}`;
             }
@@ -2846,7 +2851,7 @@
         })();
 
         // 서버로부터 게임 시작 신호를 받았을 때 게임판 화면으로 전환
-        socket.on('gameStart', ({players, spectators, hostId}) => {
+        socket.on('gameStart', ({ players, spectators, hostId }) => {
             // 결과 창 닫기 전에 방장이 게임 시작시, 결과창 자동으로 닫히게 하는 로직
             if ($('game-result-dialog').open) {
                 $('game-result-dialog').close();
@@ -2868,14 +2873,14 @@
         });
 
         // 서버로부터 방 입장 성공 신호를 받았을 때
-        socket.on('joinRoomSuccess', ({roomId, myRole, roomData}) => {
+        socket.on('joinRoomSuccess', ({ roomId, myRole, roomData }) => {
             state.currentRoom = roomData;
             renderWaiting();
             showScreen('waiting');
         });
 
         // 방 안의 유저 상태(입장/퇴장/승격)가 실시간으로 바뀔 때
-        socket.on('roomStateUpdated', ({players, spectators, hostId}) => {
+        socket.on('roomStateUpdated', ({ players, spectators, hostId }) => {
             if (state.currentRoom) {
                 state.currentRoom.players = players;
                 state.currentRoom.spectators = spectators;
@@ -2884,26 +2889,9 @@
             }
         });
 
-        function showErrorMessage(message) {
-                if (message !== '원카드 선언 대상이 없습니다.') {
-                    alert(message);
-                    return;
-                }
-
-                const notice = $('onecard-notice-dialog');
-                if (state.screen === 'game' && !notice.open) {
-                    notice.showModal();
-                }
-            }
-
-            $('close-onecard-notice').addEventListener('click', event => {
-                event.stopPropagation(); // 확인 클릭이 채팅 전송 처리로 넘어가지 않게 함
-                $('onecard-notice-dialog').close();
-            });
-
         // 에러 메시지 수신 시
         socket.on('errorMsg', (msg) => {
-            showErrorMessage(msg);
+            alert(msg);
         });
 
 
@@ -2943,7 +2931,7 @@
                         btn.className = 'button';
                         btn.textContent = `${target.name} (${target.id})`;
                         btn.addEventListener('click', () => {
-                            socket.emit('setHiddenRuleTarget', {targetId: target.id});
+                            socket.emit('setHiddenRuleTarget', { targetId: target.id });
                         });
                         targetsEl.append(btn);
                     });
@@ -3013,7 +3001,7 @@
             const currentLatestName = $('profile-name') ? $('profile-name').textContent.trim() : '플레이어';
 
             // 최신 닉네임을 담아서 서버로 전송
-            socket.emit('createRoom', {title, playerName: currentLatestName, roomType});
+            socket.emit('createRoom', { title, playerName: currentLatestName, roomType });
 
             //  만약 클라이언트가 관리하는 me 객체나 state가 있다면 여기서 같이 동기화
             if (typeof me !== 'undefined') me.name = currentLatestName;
@@ -3063,7 +3051,7 @@
                     e.preventDefault(); // 세로 스크롤 방지
                     myHandEl.scrollLeft += e.deltaY; // 세로 휠 값을 가로 스크롤 이동량으로 전환
                 }
-            }, {passive: false});
+            }, { passive: false });
         }
 
     </script>
@@ -3076,7 +3064,7 @@
          */
         (() => {
             // 추가 UI 상태는 이 범위 안에만 둔다. 기존 state에는 필드를 추가하지 않음.
-            const ui = {page: 1, screen: '', roomId: null, game: null};
+            const ui = { page: 1, screen: '', roomId: null, game: null };
             const roomChat = $('room-chat'); // 대기실과 인게임이 이 채팅 DOM 하나를 공유.
             const gameScreen = document.querySelector('[data-screen="game"]');
 
@@ -3092,9 +3080,9 @@
                 $('previous-page').disabled = ui.page === 1;
                 $('next-page').disabled = ui.page === pages;
             }
-            $('previous-page').addEventListener('click', () => {ui.page--; updateRoomPages();});
-            $('next-page').addEventListener('click', () => {ui.page++; updateRoomPages();});
-            new MutationObserver(updateRoomPages).observe($('room-list'), {childList: true});
+            $('previous-page').addEventListener('click', () => { ui.page--; updateRoomPages(); });
+            $('next-page').addEventListener('click', () => { ui.page++; updateRoomPages(); });
+            new MutationObserver(updateRoomPages).observe($('room-list'), { childList: true });
 
             // 빠른 입장은 새 Socket 요청 대신 기존 방 입장 버튼을 클릭.
             $('quick-join').addEventListener('click', () => {
@@ -3136,7 +3124,7 @@
                 if (!code) return;
 
                 const currentLatestName = $('profile-name') ? $('profile-name').textContent.trim() : me.name;
-                socket.emit('joinByInviteCode', {code, playerName: currentLatestName});
+                socket.emit('joinByInviteCode', { code, playerName: currentLatestName });
                 $('custom-dialog').close();
             });
 
@@ -3150,7 +3138,7 @@
                 row.className = 'chat-message';
                 const time = document.createElement('time');
                 time.dateTime = new Date().toISOString();
-                time.textContent = new Date().toLocaleTimeString('ko-KR', {hour: '2-digit', minute: '2-digit', hour12: false});
+                time.textContent = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: false });
                 const name = document.createElement('strong');
                 name.textContent = me.name;
                 row.append(time, name, document.createTextNode(message));
@@ -3173,9 +3161,9 @@
             $('online-name').textContent = me.name;
 
             // 4. 인게임 UI와 모션 (back.js · server.js 소켓 연동)
-            const SUIT_MAP = {spade: '♠', heart: '♥', diamond: '♦', clover: '♣', joker: '🃏'};
-            const RANK_MAP = {1: 'A', 11: 'J', 12: 'Q', 13: 'K'};
-            const SHAPE_KO = {spade: '♠ 스페이드', heart: '♥ 하트', diamond: '♦ 다이아', clover: '♣ 클로버', joker: '🃏 조커'};
+            const SUIT_MAP = { spade: '♠', heart: '♥', diamond: '♦', clover: '♣', joker: '🃏' };
+            const RANK_MAP = { 1: 'A', 11: 'J', 12: 'Q', 13: 'K' };
+            const SHAPE_KO = { spade: '♠ 스페이드', heart: '♥ 하트', diamond: '♦ 다이아', clover: '♣ 클로버', joker: '🃏 조커' };
 
             function prepareGame() {
                 if (!ui.game) {
@@ -3261,11 +3249,24 @@
                     name: '자리바꾸기',
                     symbol: '⟳',
                     theme: 'item-seats'
+                },
+                time_bomb: {
+                    name: '시한폭탄',
+                    theme: 'item-bomb'
+                },
+                angel: {
+                    name: '천사',
+                    theme: 'item-angel'
+                },
+                global_shuffle: {
+                    name: '셔플',
+                    symbol: '◆',
+                    theme: 'item-global-shuffle'
                 }
             };
 
             function toDisplayCard(card) {
-                if (!card) return {suit: '', rank: '', isRed: false};
+                if (!card) return { suit: '', rank: '', isRed: false };
 
                 const item = card.type === 'item'
                     ? ITEM_CARD_DESIGNS[card.itemType]
@@ -3301,7 +3302,7 @@
                 const rank = RANK_MAP[card.number] || String(card.number);
                 const isRed = card.shape === 'heart' || card.shape === 'diamond';
 
-                return {suit, rank, isRed};
+                return { suit, rank, isRed };
             }
 
             function isPlayer() {
@@ -3323,6 +3324,9 @@
                 if (!topCard) return true;
 
                 if (pub.attackStack > 0) {
+                    if (card.itemType === 'angel') return true;
+                    if (topCard.itemType === 'reflect') return false;
+                    if (card.itemType === 'reflect') return true;
                     if (topCard.number === 2) {
                         if (card.number === 2 || card.type === 'joker') return true;
                         if (card.number === 3 || card.number === 1) {
@@ -3429,7 +3433,7 @@
                 }
 
                 $('draw-pile').disabled = true;
-                socket.emit('playCard', {cardIndex: index, newShape, targetId});
+                socket.emit('playCard', { cardIndex: index, newShape, targetId });
 
                 setTimeout(() => {
                     if (ui.game === game && game.busy) {
@@ -3566,7 +3570,7 @@
 
                 wrap.querySelectorAll('[data-prophet-target]').forEach(btn => {
                     btn.addEventListener('click', () => {
-                        socket.emit('setHiddenRuleTarget', {targetId: btn.dataset.prophetTarget});
+                        socket.emit('setHiddenRuleTarget', { targetId: btn.dataset.prophetTarget });
                     });
                 });
             }
@@ -3614,6 +3618,7 @@
                     const tags = [
                         player.socketId === socket.id ? ' · 나' : '',
                         //isTurn ? ' · [현재 턴]' : '',
+                        player.hasTimeBomb && !player.isEliminated ? ' · 💣' : '',
                         player.onecardCalled ? ' · [원카드!]' : '',
                         player.isEliminated ? ' · (탈락)' : ''
                     ].join('');
@@ -3667,7 +3672,7 @@
             });
             // 게임 종료시 결과 창 표시 (기존 단순 alert에서 개선)
             // 무승부는 생존자 0명인 경우에 대한 예외 처리임. (근거: back.js의 gameOver() 이벤트)
-            socket.on('gameOver', ({winner, winnerName, reason, ruleName, ruleDesc} = {}) => {
+            socket.on('gameOver', ({ winner, winnerName, reason, ruleName, ruleDesc } = {}) => {
                 if ($('shape-dialog').open) $('shape-dialog').close();
                 if ($('swap-dialog').open) $('swap-dialog').close();
 
@@ -3749,7 +3754,7 @@
                         renderGamePlayers();
                         if (ui.screen !== 'game') {
                             gameScreen.classList.add('screen-slide-in');
-                            $('game-title').focus({preventScroll: true});
+                            $('game-title').focus({ preventScroll: true });
                         }
                     } else if (screen === 'waiting') {
                         ui.game = null;
@@ -3758,8 +3763,8 @@
                 ui.screen = screen;
             }
             const screenObserver = new MutationObserver(syncInterface);
-            document.querySelectorAll('[data-screen]').forEach(section => screenObserver.observe(section, {attributes: true, attributeFilter: ['hidden']}));
-            new MutationObserver(syncInterface).observe($('waiting-seats'), {childList: true});
+            document.querySelectorAll('[data-screen]').forEach(section => screenObserver.observe(section, { attributes: true, attributeFilter: ['hidden'] }));
+            new MutationObserver(syncInterface).observe($('waiting-seats'), { childList: true });
             updateRoomPages();
             syncInterface();
         })();
@@ -3822,8 +3827,8 @@
             // 현재 화면 상태에 따라 target 자동 설정 ('lobby' 또는 'room')
             const target = (state.screen === 'lobby') ? 'lobby' : 'room';
 
-            console.log("채팅 전송:", {message, target});
-            socket.emit('chatMessage', {message, target});
+            console.log("채팅 전송:", { message, target });
+            socket.emit('chatMessage', { message, target });
 
             inputElement.value = '';
         }
@@ -3857,10 +3862,10 @@
 
         //이모티콘 전송 및 말풍선 출력 처리
         function sendEmoticon(emoticon) {
-            socket.emit('sendEmoticon', {emoticonId: emoticon});
+            socket.emit('sendEmoticon', { emoticonId: emoticon });
         }
 
-        socket.on('receiveEmoticon', ({socketId, emoticonId}) => {
+        socket.on('receiveEmoticon', ({ socketId, emoticonId }) => {
             // 이미 3번 함수가 좌석에 심어둔 data-socket-id를 기준으로 정확한 자리를 탐색
             const targetSeat = document.querySelector(`.table-seat[data-socket-id="${socketId}"]`);
             if (!targetSeat) return;
@@ -4004,7 +4009,7 @@
             const trimmedName = newName.trim().substring(0, 10);
 
             // 서버로 닉네임 변경 요청 전송
-            socket.emit('updateName', {playerName: trimmedName});
+            socket.emit('updateName', { playerName: trimmedName });
         }
 
         // 2. 프로필 영역 연필 버튼 이벤트 연결
@@ -4020,7 +4025,7 @@
         }
 
         // 4. 서버로부터 변경 성공 응답을 받았을 때 화면에 즉시 반영
-        socket.on('nameUpdated', ({socketId, newName}) => {
+        socket.on('nameUpdated', ({ socketId, newName }) => {
             if (socketId === socket.id) {
                 if ($('profile-name')) $('profile-name').textContent = newName;
                 if ($('online-name')) $('online-name').textContent = newName;
@@ -4059,7 +4064,7 @@
                     window.clearMyHiddenRule();
                     return;
                 }
-                latestHiddenRule = {...rule};
+                latestHiddenRule = { ...rule };
                 if (openButton) openButton.hidden = false;
                 if (!gameScreen.hidden && typeof renderHiddenRuleModal === 'function') {
                     renderHiddenRuleModal();
@@ -4080,6 +4085,383 @@
             });
 
 
+        })();
+
+
+        //bgm 인터페이스 - 로비, 대기방, 인게임 화면 전환마다 다른 음악 재생
+        // 음원은 별도 라이브러리 없이 내장된 Web Audio API로 제미나이 작곡
+        (() => {
+            const BgmPlayer = (() => {
+                const STORAGE_KEY = 'lastone_bgm_muted';
+                let ctx = null;
+                let masterGain = null;
+                let filterNode = null;
+                let delayNode = null;
+                let feedbackGain = null;
+                let wetGain = null;
+                let timerId = null;
+                let step = 0;
+                let mode = 'lobby';
+                let muted = localStorage.getItem(STORAGE_KEY) === 'true';
+
+                const SHARED_CHORDS = [
+                    [293.66, 369.99, 440.00, 554.37],
+                    [329.63, 415.30, 493.88, 554.37],
+                    [369.99, 440.00, 554.37, 659.25],
+                    [220.00, 329.63, 369.99, 554.37]
+                ];
+
+                const LOBBY_LINE = [
+                    440.00, 0, 0, 369.99, 0, 0, 440.00, 0,
+                    415.30, 0, 0, 329.63, 0, 0, 415.30, 0,
+                    440.00, 0, 0, 369.99, 0, 0, 554.37, 0,
+                    369.99, 0, 0, 329.63, 0, 0, 440.00, 0
+                ];
+                const LOBBY_BASS = [
+                    146.83, 0, 0, 220.00, 0, 0, 146.83, 0,
+                    164.81, 0, 0, 246.94, 0, 0, 164.81, 0,
+                    185.00, 0, 0, 277.18, 0, 0, 185.00, 0,
+                    220.00, 0, 0, 329.63, 0, 0, 185.00, 0
+                ];
+
+                const WAITING_LINE = [
+                    293.66, 0, 440.00, 0, 554.37, 0, 440.00, 554.37,
+                    329.63, 0, 493.88, 0, 554.37, 0, 493.88, 554.37,
+                    369.99, 0, 554.37, 0, 659.25, 0, 554.37, 659.25,
+                    220.00, 0, 369.99, 0, 554.37, 0, 440.00, 554.37
+                ];
+                const WAITING_BASS = [
+                    146.83, 0, 220.00, 0, 146.83, 0, 220.00, 0,
+                    164.81, 0, 246.94, 0, 164.81, 0, 246.94, 0,
+                    185.00, 0, 277.18, 0, 185.00, 0, 277.18, 0,
+                    220.00, 0, 329.63, 0, 220.00, 0, 185.00, 0
+                ];
+
+                const GAME_LINE = [
+                    0, 0, 0, 0, 0, 0, 0, 0,
+                    0, 0, 0, 0, 0, 0, 0, 0,
+                    0, 0, 0, 0, 0, 0, 0, 0,
+                    0, 0, 0, 0, 0, 0, 0, 0
+                ];
+                const GAME_BASS = [
+                    146.83, 0, 220.00, 146.83, 220.00, 0, 146.83, 220.00,
+                    164.81, 0, 246.94, 164.81, 246.94, 0, 164.81, 246.94,
+                    185.00, 0, 277.18, 185.00, 277.18, 0, 185.00, 277.18,
+                    220.00, 0, 329.63, 220.00, 329.63, 0, 220.00, 185.00
+                ];
+
+                function normalizeMode(nextMode) {
+                    if (nextMode === 'game') return 'game';
+                    if (nextMode === 'waiting') return 'waiting';
+                    return 'lobby';
+                }
+
+                function getPattern() {
+                    if (mode === 'game') {
+                        return {
+                            chords: SHARED_CHORDS,
+                            line: GAME_LINE,
+                            bass: GAME_BASS,
+                            intervalMs: 195,
+                            filterFreq: 1720,
+                            delaySec: 0.18,
+                            feedbackGain: 0.13,
+                            wetGain: 0.14,
+                            masterGain: 0.095,
+                            lineType: 'sine',
+                            lineGain: 0.0,
+                            chordGain: 0.11,
+                            bassGain: 0.29,
+                            pulseGain: 0.05
+                        };
+                    }
+                    if (mode === 'waiting') {
+                        return {
+                            chords: SHARED_CHORDS,
+                            line: WAITING_LINE,
+                            bass: WAITING_BASS,
+                            intervalMs: 225,
+                            filterFreq: 1680,
+                            delaySec: 0.19,
+                            feedbackGain: 0.14,
+                            wetGain: 0.15,
+                            masterGain: 0.09,
+                            lineType: 'sine',
+                            lineGain: 0.23,
+                            chordGain: 0.10,
+                            bassGain: 0.28,
+                            pulseGain: 0.0
+                        };
+                    }
+                    return {
+                        chords: SHARED_CHORDS,
+                        line: LOBBY_LINE,
+                        bass: LOBBY_BASS,
+                        intervalMs: 230,
+                        filterFreq: 1360,
+                        delaySec: 0.23,
+                        feedbackGain: 0.16,
+                        wetGain: 0.17,
+                        masterGain: 0.082,
+                        lineType: 'sine',
+                        lineGain: 0.20,
+                        chordGain: 0.11,
+                        bassGain: 0.27,
+                        pulseGain: 0.0
+                    };
+                }
+
+                function initAudio() {
+                    if (muted) return false;
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioCtx) return false;
+                    if (!ctx) {
+                        ctx = new AudioCtx();
+
+                        filterNode = ctx.createBiquadFilter();
+                        filterNode.type = 'lowpass';
+                        filterNode.frequency.value = 1360;
+                        filterNode.Q.value = 0.5;
+
+                        delayNode = ctx.createDelay(1.0);
+                        delayNode.delayTime.value = 0.23;
+
+                        feedbackGain = ctx.createGain();
+                        feedbackGain.gain.value = 0.16;
+
+                        wetGain = ctx.createGain();
+                        wetGain.gain.value = 0.17;
+
+                        masterGain = ctx.createGain();
+                        masterGain.gain.value = 0.082;
+
+                        filterNode.connect(masterGain);
+                        filterNode.connect(delayNode);
+                        delayNode.connect(feedbackGain);
+                        feedbackGain.connect(delayNode);
+                        delayNode.connect(wetGain);
+                        wetGain.connect(masterGain);
+                        masterGain.connect(ctx.destination);
+                    }
+                    const cfg = getPattern();
+                    if (filterNode && delayNode && feedbackGain && wetGain && masterGain) {
+                        filterNode.frequency.setTargetAtTime(cfg.filterFreq, ctx.currentTime, 0.15);
+                        delayNode.delayTime.setTargetAtTime(cfg.delaySec, ctx.currentTime, 0.15);
+                        feedbackGain.gain.setTargetAtTime(cfg.feedbackGain, ctx.currentTime, 0.15);
+                        wetGain.gain.setTargetAtTime(cfg.wetGain, ctx.currentTime, 0.15);
+                        masterGain.gain.setTargetAtTime(cfg.masterGain, ctx.currentTime, 0.15);
+                    }
+                    if (ctx.state === 'suspended') {
+                        ctx.resume().catch(() => { });
+                    }
+                    return true;
+                }
+
+                function playSoftPulse(now, peak, dur = 0.06) {
+                    if (!ctx || !filterNode || peak <= 0) return;
+                    const sampleCount = Math.max(1, Math.floor(ctx.sampleRate * dur));
+                    const buffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate);
+                    const data = buffer.getChannelData(0);
+                    for (let i = 0; i < sampleCount; i++) {
+                        data[i] = (Math.random() * 2 - 1) * (1 - i / sampleCount);
+                    }
+
+                    const noise = ctx.createBufferSource();
+                    noise.buffer = buffer;
+
+                    const bp = ctx.createBiquadFilter();
+                    bp.type = 'bandpass';
+                    bp.frequency.setValueAtTime(920, now);
+                    bp.Q.setValueAtTime(1.1, now);
+
+                    const env = ctx.createGain();
+                    env.gain.setValueAtTime(0.0001, now);
+                    env.gain.linearRampToValueAtTime(peak, now + 0.006);
+                    env.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+                    noise.connect(bp);
+                    bp.connect(env);
+                    env.connect(filterNode);
+
+                    noise.start(now);
+                    noise.stop(now + dur + 0.02);
+                }
+
+                function playWarmNote(freq, dur, gainPeak, now, options = {}) {
+                    if (!freq || freq <= 0 || !ctx || !filterNode) return;
+                    const {
+                        type = 'sine',
+                        detuneCents = 6,
+                        vibratoHz = 4.4,
+                        vibratoCents = 4,
+                        attack = 0.02
+                    } = options;
+
+                    const oscA = ctx.createOscillator();
+                    const oscB = ctx.createOscillator();
+                    const env = ctx.createGain();
+                    const voiceGain = ctx.createGain();
+
+                    oscA.type = type;
+                    oscB.type = 'sine';
+                    oscA.frequency.setValueAtTime(freq, now);
+                    oscB.frequency.setValueAtTime(freq, now);
+                    oscA.detune.setValueAtTime(-detuneCents, now);
+                    oscB.detune.setValueAtTime(detuneCents, now);
+
+                    const lfo = ctx.createOscillator();
+                    const lfoGain = ctx.createGain();
+                    lfo.frequency.setValueAtTime(vibratoHz, now);
+                    lfoGain.gain.setValueAtTime(0.001, now);
+                    lfoGain.gain.linearRampToValueAtTime(vibratoCents, now + Math.min(0.25, dur * 0.6));
+                    lfo.connect(lfoGain);
+                    lfoGain.connect(oscA.detune);
+
+                    voiceGain.gain.value = 0.58;
+                    const safeAttack = Math.min(attack, dur * 0.4);
+                    env.gain.setValueAtTime(0.0001, now);
+                    env.gain.linearRampToValueAtTime(gainPeak, now + safeAttack);
+                    env.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+                    oscA.connect(env);
+                    oscB.connect(env);
+                    env.connect(voiceGain);
+                    voiceGain.connect(filterNode);
+
+                    const stopAt = now + dur + 0.06;
+                    oscA.start(now);
+                    oscB.start(now);
+                    lfo.start(now);
+                    oscA.stop(stopAt);
+                    oscB.stop(stopAt);
+                    lfo.stop(stopAt);
+                }
+
+                function playStep() {
+                    if (muted || !ctx || ctx.state !== 'running') return;
+                    const cfg = getPattern();
+                    const idx = step % cfg.line.length;
+                    const barIdx = Math.floor((step % 32) / 8);
+                    const beatInBar = step % 8;
+                    step++;
+
+                    const now = ctx.currentTime;
+                    const stepSec = cfg.intervalMs / 1000;
+                    const isGame = mode === 'game';
+                    const isWaiting = mode === 'waiting';
+
+                    if (isGame) {
+                        if (beatInBar === 0 || beatInBar === 4) {
+                            const chord = cfg.chords[barIdx % cfg.chords.length];
+                            chord.forEach((freq, i) => {
+                                playWarmNote(freq, stepSec * 4.2, cfg.chordGain, now + i * 0.025, {
+                                    type: 'sine',
+                                    detuneCents: 6,
+                                    vibratoCents: 3,
+                                    attack: 0.025
+                                });
+                            });
+                        }
+                        if (beatInBar % 2 === 1) {
+                            playSoftPulse(now, cfg.pulseGain, 0.045);
+                        }
+                    } else if (beatInBar === 0) {
+                        const chord = cfg.chords[barIdx % cfg.chords.length];
+                        chord.forEach((freq, i) => {
+                            playWarmNote(freq, stepSec * 7.6, cfg.chordGain, now + i * 0.04, {
+                                type: 'sine',
+                                detuneCents: 5,
+                                vibratoCents: 2.5,
+                                attack: isWaiting ? 0.04 : 0.06
+                            });
+                        });
+                    }
+
+                    if (cfg.lineGain > 0 && cfg.line[idx] > 0) {
+                        playWarmNote(cfg.line[idx], stepSec * (isWaiting ? 1.8 : 2.0), cfg.lineGain, now, {
+                            type: cfg.lineType,
+                            detuneCents: 6,
+                            vibratoHz: 4.6,
+                            vibratoCents: isWaiting ? 3.2 : 3.5,
+                            attack: isWaiting ? 0.02 : 0.025
+                        });
+                    }
+
+                    if (cfg.bassGain > 0 && cfg.bass[idx] > 0) {
+                        playWarmNote(
+                            cfg.bass[idx],
+                            stepSec * (isGame ? 2.75 : (isWaiting ? 2.3 : 2.6)),
+                            cfg.bassGain,
+                            now,
+                            {
+                                type: 'sine',
+                                detuneCents: isGame ? 6 : 2,
+                                vibratoCents: isGame ? 2 : 0,
+                                attack: isGame ? 0.065 : (isWaiting ? 0.04 : 0.045)
+                            }
+                        );
+                    }
+                }
+
+                function restartLoop() {
+                    if (timerId) {
+                        clearInterval(timerId);
+                        timerId = null;
+                    }
+                    if (muted) return;
+                    if (!initAudio()) return;
+
+                    const cfg = getPattern();
+                    playStep();
+                    timerId = setInterval(playStep, cfg.intervalMs);
+                }
+
+                function syncButton() {
+                    const btn = document.getElementById('toggle-bgm');
+                    if (!btn) return;
+                    btn.textContent = muted ? '🔇 BGM OFF' : '🎵 BGM ON';
+                    btn.setAttribute('aria-pressed', String(muted));
+                }
+
+                function setMode(nextMode) {
+                    const normalized = normalizeMode(nextMode);
+                    if (mode === normalized && timerId) return;
+                    mode = normalized;
+                    step = 0;
+                    if (!muted && ctx) restartLoop();
+                }
+
+                function setMuted(nextMuted) {
+                    muted = Boolean(nextMuted);
+                    localStorage.setItem(STORAGE_KEY, String(muted));
+                    syncButton();
+                    if (muted) {
+                        if (timerId) {
+                            clearInterval(timerId);
+                            timerId = null;
+                        }
+                    } else {
+                        restartLoop();
+                    }
+                }
+
+                function toggle() {
+                    setMuted(!muted);
+                }
+
+                document.addEventListener('pointerdown', () => {
+                    if (!muted && !timerId) restartLoop();
+                }, { once: true });
+
+                if (document.readyState === 'loading') {
+                    document.addEventListener('DOMContentLoaded', syncButton);
+                } else {
+                    syncButton();
+                }
+
+                return { setMode, toggle, setMuted };
+            })();
+            window.BgmPlayer = BgmPlayer;
         })();
 
     </script>
