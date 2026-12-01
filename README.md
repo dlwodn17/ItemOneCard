@@ -48,7 +48,7 @@ K: 자신의 차례 유지(한 번 더 진행)
 손패를 모두 비우거나 최후 생존자가 되면 승리하며, 손패가 파산 기준(기본 15장) 이상이 되면 탈락합니다.   
 
 # 모듈 구조 및 역할
-LAST ONE은 크게 back.js, server.js, practice.html 세계 파일로 구성되어 있고 각각 게임 엔진, 소켓 서버, 클라이언트의 역할을 하고 있습니다
+LAST ONE은 back.js, server.js, practice.html 세 개의 파일로 구성되어 있고 각각 게임 엔진, 소켓 서버, 클라이언트의 역할을 하고 있습니다
 
 ## back.js
 OneCardGame과 HIDDEN_RULES_POOL을 통해 일반·조커·아이템 카드 덱을 생성 및 셔플하고, 카드 제출·방어 조건 검증, 공격 스택(A·2·조커), 3·7·J·Q·K 특수 효과, 5종 아이템(fast_forward, reflect, emergency_escape, swap, shuffle_seats) 효과를 처리합니다. 원카드 선언·저지, 시간 초과 드로우, 8종 히든 룰(즉시·트리거·종료 시점 판정), 파산·승패 판정과 함께 getPublicState(), getPlayerHand(), getPlayerHiddenRule()로 공용 및 개인 데이터를 구성합니다.   
