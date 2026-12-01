@@ -66,7 +66,7 @@ Express 정적·페이지 라우팅과 Socket.IO 연결을 처리하고, rooms·
 Node.js (CommonJS), Express (^5.3.0), Socket.IO (^4.8.4), HTML5 / CSS3 / Vanilla JavaScript, Web Audio API. 별도 데이터베이스 없이 서버 메모리로 상태를 관리합니다.   
 
 ## 실행 환경 및 로컬 실행
-Node.js(권장 18 이상) 환경에서 의존성을 설치한 뒤 node server.js를 실행하고 브라우저에서 http://localhost:3000/으로 접속합니다.   
+Node.js(권장 18 이상) 환경에서 의존성을 설치한 뒤 node server.js를 실행하고 브라우저에서 http://localhost:3000/ 으로 접속합니다.   
 
 ## 배포
-Render를 통해 (https://itemonecardpractice.onrender.com/)에서 서비스되고 있습니다.   
+Render를 통해 ( https://itemonecardpractice.onrender.com/ )에서 서비스되고 있습니다.   
