@@ -814,10 +814,11 @@
         .seat-north {
             grid-column: 2;
             grid-row: 1;
-            max-width: 160px;
-            max-height: 100px;
+            max-width: 180px;
+            max-height: none;
             margin: 0 auto;
-            padding: 6px 10px !important;
+            padding: 8px 14px 28px !important;
+            box-sizing: border-box;
         }
 
         .seat-west {
@@ -834,14 +835,24 @@
             padding: 6px 10px !important;
         }
 
+        .table-center {
+            margin-bottom: 20px;
+        }
+
         .seat-south {
+            position: relative;
             grid-column: 1 / -1;
             grid-row: 3;
             align-self: end;
             margin: 0 auto;
+            overflow: visible;
+            z-index: 250;
         }
 
-        .seat-label {
+        .seat-south .seat-label {
+            position: relative;
+            width: fit-content;
+            margin: 12px auto 0;
             display: flex;
             justify-content: center;
             align-items: center;
@@ -849,15 +860,37 @@
             gap: 7px;
         }
 
+        /* south 전용 이모티콘 위치: .seat-label 오른쪽 */
+        .seat-south .emoticon-bubble {
+            position: absolute;
+            left: calc(50% + (var(--seat-label-half-width, 60px)) + 8px);
+            top: 2px;
+            right: auto;
+            bottom: auto;
+            transform: scale(0.5);
+            transform-origin: left center;
+            z-index: 200;
+            white-space: nowrap;
+        }
+
+        .seat-south .emoticon-bubble::after {
+            display: none;
+        }
+
+        .seat-south .emoticon-bubble.show {
+            opacity: 1;
+            transform: scale(1);
+        }
+
         .seat-direction {
-            display: inline-grid;
-            place-items: center;
-            width: 23px;
-            height: 23px;
-            border-radius: 7px;
-            color: #5e879e;
-            background: #ffffffa6;
-            font-size: 11px;
+        display: inline-grid;
+        place-items: center;
+        width: 23px;
+        height: 23px;
+        border-radius: 7px;
+        color: #5e879e;
+        background: #ffffffa6;
+        font-size: 11px;
         }
 
         .seat-name {
@@ -1528,13 +1561,29 @@
         /* 내 손패 영역(seat-south) 근처 이모티콘 선택 패널 */
         .emoticon-picker {
             display: flex;
+            align-items: center;
             justify-content: center;
+            align-self: center;
             gap: 8px;
-            margin-top: 8px;
+            width: fit-content;
+            max-width: 100%;
+            flex-shrink: 0;
+            margin: 8px auto 0;
             padding: 6px 12px;
             background: rgba(255, 255, 255, 0.85);
             border-radius: 20px;
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .emoticon-picker #call-onecard {
+            margin-left: auto;
+            margin-top: 0;
+            width: auto;
+            flex-shrink: 0;
+            padding: 6px 14px;
+            border-radius: 14px;
+            font-size: 14px;
+            line-height: 1.2;
         }
 
         .emoticon-btn {
@@ -2090,13 +2139,19 @@
             grid-template-columns: minmax(0, 1fr) 300px;
             gap: 16px;
             align-items: stretch;
+            height: calc(100vh - 140px);
+            min-height: 520px;
+            max-height: 820px;
         }
 
         .game-sidebar {
             min-width: 0;
+            min-height: 0;
+            height: 100%;
             width: 100%;
             display: flex;
             flex-direction: column;
+            overflow: hidden;
         }
 
         #game-chat-slot {
@@ -2104,27 +2159,45 @@
             display: flex;
             flex-direction: column;
             min-height: 0;
+            height: 100%;
             width: 100%;
             max-width: 100%;
+            overflow: hidden;
         }
 
         #game-chat-slot > * {
             flex: 1 1 auto;
+            display: flex;
+            flex-direction: column;
             height: 100%;
             min-height: 0;
+            max-height: 100%;
             width: 100%;
             max-width: 100%;
+            overflow: hidden;
         }
 
         @media (max-width: 900px) {
             .game-layout {
                 grid-template-columns: minmax(0, 1fr);
                 align-items: start;
+                height: auto;
+                min-height: 0;
+                max-height: none;
             }
 
             .game-sidebar {
-                height: auto;
+                height: 260px;
                 min-height: 260px;
+                max-height: 360px;
+                overflow: hidden;
+            }
+
+            #game-chat-slot,
+            #game-chat-slot > * {
+                height: 100%;
+                min-height: 0;
+                max-height: 100%;
             }
         }
 
@@ -2362,18 +2435,13 @@
                                     <div class="opponent-hand" id="south-cards" aria-hidden="true"></div>
                                     <div class="my-hand" id="my-hand" role="group" aria-label="내 손패"></div>
                                     <div class="emoticon-picker">
-                                        <button type="button" class="emoticon-btn"
-                                            onclick="sendEmoticon('😊')">😊</button>
-                                        <button type="button" class="emoticon-btn"
-                                            onclick="sendEmoticon('🔥')">🔥</button>
-                                        <button type="button" class="emoticon-btn"
-                                            onclick="sendEmoticon('👏')">👏</button>
-                                        <button type="button" class="emoticon-btn"
-                                            onclick="sendEmoticon('😢')">😢</button>
-                                        <button type="button" class="emoticon-btn"
-                                            onclick="sendEmoticon('❤️')">❤️</button>
-                                        <button type="button" class="emoticon-btn"
-                                            onclick="sendEmoticon('💣')">💣</button>
+                                        <button type="button" class="emoticon-btn" onclick="sendEmoticon('😊')">😊</button>
+                                        <button type="button" class="emoticon-btn" onclick="sendEmoticon('🔥')">🔥</button>
+                                        <button type="button" class="emoticon-btn" onclick="sendEmoticon('👏')">👏</button>
+                                        <button type="button" class="emoticon-btn" onclick="sendEmoticon('😢')">😢</button>
+                                        <button type="button" class="emoticon-btn" onclick="sendEmoticon('❤️')">❤️</button>
+                                        <button type="button" class="emoticon-btn" onclick="sendEmoticon('💣')">💣</button>
+                                        <button class="button primary" id="call-onecard" type="button">원카드!</button>
                                     </div>
                                 </div>
                             </section>
@@ -3729,8 +3797,8 @@
                     spade: '♠',
                     spades: '♠',
                     '♠': '♠',
-                    club: '♣',
-                    clubs: '♣',
+                    clover: '♣',
+                    clovers: '♣',
                     '♣': '♣'
                 };
                 if (!suit) return '';
@@ -3812,8 +3880,8 @@
                         const rankText = formatCardLabel(topCard);
                         const cardSuitSymbol = formatSuitSymbol(topCard.shape);
 
-                        if (rankText === '아무 카드') {
-                            displayText = '아무 카드';
+                        if (rankText === 'ANY') {
+                            displayText = 'ANY';
                         } else if (cardSuitSymbol && rankText) {
                             displayText = `${rankText} or ${cardSuitSymbol}`;
                             isRed = cardSuitSymbol === '♦' || cardSuitSymbol === '♥';
@@ -4080,18 +4148,40 @@
             socket.emit('sendEmoticon', { emoticonId: emoticon });
         }
 
+        function syncSouthBubbleToLabel(bubble) {
+            const seat = document.querySelector('.seat-south');
+            const label = seat?.querySelector('.seat-label');
+            if (!seat || !label || !bubble) return;
+
+            const seatRect = seat.getBoundingClientRect();
+            const labelRect = label.getBoundingClientRect();
+
+            bubble.style.position = 'absolute';
+            bubble.style.left = `${labelRect.right - seatRect.left + 8}px`;
+            bubble.style.top = `${labelRect.top - seatRect.top + (labelRect.height - bubble.offsetHeight) / 2}px`;
+            bubble.style.right = 'auto';
+            bubble.style.bottom = 'auto';
+        }
+
         socket.on('receiveEmoticon', ({ socketId, emoticonId }) => {
-            // 이미 3번 함수가 좌석에 심어둔 data-socket-id를 기준으로 정확한 자리를 탐색
-            const targetSeat = document.querySelector(`.table-seat[data-socket-id="${socketId}"]`);
+            const isMe = typeof socket !== 'undefined' && socketId === socket.id;
+            const targetSeat = isMe
+                ? document.querySelector('.seat-south')
+                : document.querySelector(`.table-seat[data-socket-id="${socketId}"]`);
+
             if (!targetSeat) return;
 
             const bubble = targetSeat.querySelector('.emoticon-bubble');
             if (!bubble) return;
 
             bubble.textContent = emoticonId;
+            bubble.classList.remove('show');
+            void bubble.offsetWidth;
+            if (isMe) {
+                syncSouthBubbleToLabel(bubble);
+            }
             bubble.classList.add('show');
 
-            // 기존 타이머가 있으면 초기화 후 3초 뒤 숨김
             if (bubble.timer) clearTimeout(bubble.timer);
             bubble.timer = setTimeout(() => {
                 bubble.classList.remove('show');
@@ -4100,41 +4190,36 @@
 
 
         //좌석 socketId 정확한 매핑 함수 (이모티콘 오작동 해결)
-
         function updateSeatSocketIds(players) {
-            if (!players || players.length === 0) return;
+            if (!Array.isArray(players) || players.length === 0) return;
 
-            // 1. 모든 좌석의 기존 data-socket-id 초기화
             const seats = document.querySelectorAll('.table-seat');
             seats.forEach(seat => seat.removeAttribute('data-socket-id'));
 
-            // 2. 서버가 준 players 배열에서 '내 socketId'의 절대 인덱스 찾기
-            const myIndex = players.findIndex(p => p && p.socketId === socket.id);
+            const mySocketId = typeof socket !== 'undefined' ? socket.id : null;
+            if (!mySocketId) return;
+
+            const getPlayerSocketId = p => p && (p.socketId || p.id);
+            const myIndex = players.findIndex(p => getPlayerSocketId(p) === mySocketId);
             if (myIndex === -1) return;
 
             const totalPlayers = players.length;
-
-            // 3. 시계방향 좌석 클래스 순서 (남 -> 동 -> 북 -> 서)
             const seatClasses = ['.seat-south', '.seat-east', '.seat-north', '.seat-west'];
 
-            // 4. 각 플레이어별 상대적 위치를 계산하여 정확한 방향의 클래스에 매핑
             players.forEach((p, absoluteIndex) => {
-                if (!p || !p.socketId) return;
+                const pid = getPlayerSocketId(p);
+                if (!pid) return;
 
-                // 나를 기준으로 한 상대적 거리 (0: 나(남), 1: 동, 2: 북, 3: 서)
                 const relativeOffset = (absoluteIndex - myIndex + totalPlayers) % totalPlayers;
-
-                // 해당 방향의 좌석 요소를 직접 타겟팅
                 const selector = seatClasses[relativeOffset];
-                if (selector) {
-                    const targetSeat = document.querySelector(selector);
-                    if (targetSeat) {
-                        targetSeat.dataset.socketId = p.socketId;
-                    }
+                if (!selector) return;
+
+                const targetSeat = document.querySelector(selector);
+                if (targetSeat) {
+                    targetSeat.dataset.socketId = pid;
                 }
             });
         }
-
         window.renderTurnGauge = function renderTurnGauge(remainingSec, totalSec = 15) {
             const safeTotal = Math.max(1, Number(totalSec) || 15);
             const safeRemain = Math.max(0, Number(remainingSec) || 0);
@@ -4169,31 +4254,29 @@
             }
         };
 
-        // 턴 타이머 함수
+        // 턴 타이머 함수 (현재 턴 진행 중인 유저의 시간을 모두 함께 표시)
         let clientInterval = null;
         let remainingSeconds = 15;
 
-        function startClientTimer(seconds) {
-            if (clientInterval) clearInterval(clientInterval);
-            remainingSeconds = seconds;
+        function startClientTimer(seconds = 15) {
+            if (clientInterval) {
+                clearInterval(clientInterval);
+                clientInterval = null;
+            }
+
+            const totalSeconds = Math.max(1, Number(seconds) || 15);
+            remainingSeconds = Math.max(0, Number(seconds) || totalSeconds);
 
             const secEl = document.getElementById('turn-timer-sec');
             const timerBox = document.getElementById('turn-timer-box');
 
-            if (secEl) secEl.textContent = remainingSeconds;
-            if (timerBox) {
-                timerBox.style.color = '#c25e64';
-                timerBox.style.fontWeight = 'bold';
-            }
-
-            clientInterval = setInterval(() => {
-                remainingSeconds--;
-                //if (secEl) {
-                //    secEl.textContent = Math.max(0, remainingSeconds);
-                //} 주석 지우면 초가 뜸
+            const renderTimer = () => {
+                const shownSec = Math.max(0, remainingSeconds);
+                if (secEl) secEl.textContent = shownSec;
 
                 if (timerBox) {
-                    if (remainingSeconds <= 5) {
+                    timerBox.style.fontWeight = 'bold';
+                    if (shownSec <= 5) {
                         timerBox.style.color = '#ff0000';
                         timerBox.style.transform = 'scale(1.05)';
                     } else {
@@ -4203,27 +4286,41 @@
                 }
 
                 if (typeof window.renderTurnGauge === 'function') {
-                    window.renderTurnGauge(remainingSeconds, 15);
+                    window.renderTurnGauge(shownSec, totalSeconds);
                 }
+            };
+
+            renderTimer();
+
+            clientInterval = setInterval(() => {
+                remainingSeconds = Math.max(0, remainingSeconds - 1);
+                renderTimer();
 
                 if (remainingSeconds <= 0) {
                     clearInterval(clientInterval);
+                    clientInterval = null;
                 }
             }, 1000);
         }
 
-        // 타이머를 멈추고 대기 문구로 바꾸는 함수 (내 차례가 아닐 때)
+        // 게임 종료 등 턴 타이머를 완전히 멈출 때만 호출
         function stopClientTimer() {
             if (clientInterval) {
                 clearInterval(clientInterval);
                 clientInterval = null;
             }
+            remainingSeconds = 0;
+
             const secEl = document.getElementById('turn-timer-sec');
             const timerBox = document.getElementById('turn-timer-box');
             if (secEl) secEl.textContent = '-';
             if (timerBox) {
                 timerBox.style.color = '#70869b';
                 timerBox.style.transform = 'scale(1)';
+                timerBox.style.fontWeight = '';
+            }
+            if (typeof window.renderTurnGauge === 'function') {
+                window.renderTurnGauge(0, 15);
             }
         }
 
@@ -4238,11 +4335,11 @@
             updateSeatSocketIds(players);
             updateBoardIndicators(publicState);
 
-            if (publicState && publicState.currentTurnSocketId === socket.id) {
+            if (publicState && publicState.currentTurnSocketId) {
                 const timeLimit = publicState.turnTimeLimit || 15;
                 startClientTimer(timeLimit);
             } else {
-                // 내 턴이 아니면 타이머를 멈추고 대기 상태로 변경
+                // 턴 진행 중인 플레이어가 없을 때(게임 종료·대기 등)만 타이머 정지
                 stopClientTimer();
             }
         });
@@ -4256,19 +4353,6 @@
         socket.on('gameStart', (data) => {
             const players = Array.isArray(data) ? data : (data && data.players);
             updateSeatSocketIds(players);
-        });
-
-        socket.on('gameStateUpdate', (publicState) => {
-            const players = Array.isArray(publicState) ? publicState : (publicState && publicState.players);
-            updateSeatSocketIds(players);
-
-            if (publicState && publicState.currentTurnSocketId === socket.id) {
-                const timeLimit = publicState.turnTimeLimit || 15;
-                startClientTimer(timeLimit);
-            } else {
-                // 내 턴이 아니면 타이머를 멈추고 대기 상태로 변경
-                stopClientTimer();
-            }
         });
 
         socket.on('roomStateUpdated', (roomData) => {
