@@ -639,6 +639,28 @@
             color: var(--muted);
         }
 
+        .online-bgm-footer {
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px solid var(--line);
+            display: flex;
+            justify-content: flex-start;
+        }
+
+        .bgm-text-toggle {
+            background: none;
+            border: none;
+            padding: 2px 4px;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .bgm-text-toggle:hover {
+            color: var(--blue);
+        }
+
         /* 로비 화면과 방 화면에 나오는 채팅: 입력창을 항상 패널 맨 아래에 배치 */
         .chat-panel {
             display: flex;
@@ -1809,6 +1831,41 @@
             font-variant-numeric: tabular-nums;
         }
 
+        .invite-copy-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 24px;
+            padding: 0 9px;
+            border: 1px solid #c6deef;
+            border-radius: 7px;
+            background: #f5fafe;
+            color: var(--blue);
+            font-size: 11px;
+            font-weight: 700;
+            line-height: 1;
+            white-space: nowrap;
+            transition: background-color .15s ease, border-color .15s ease, transform .12s ease;
+        }
+
+        .invite-copy-button:hover {
+            background: var(--sky);
+            border-color: #9ec8e6;
+        }
+
+        .invite-copy-button:active {
+            transform: scale(0.97);
+        }
+
+        .invite-copy-status {
+            min-width: 0;
+            color: var(--blue);
+            font-size: 11px;
+            font-weight: 700;
+            line-height: 1.2;
+            white-space: nowrap;    
+        }
+
         /* 아이템 카드 공통 앞면 */
         .item-face {
             position: absolute;
@@ -2276,10 +2333,7 @@
                         </li>
                     </ul>
                     <div class="online-bgm-footer">
-                        <button type="button" id="toggle-bgm" onclick="BgmPlayer.toggle()" class="bgm-text-toggle">
-                            <span aria-hidden="true">♪</span>
-                            <span>BGM ON</span>
-                        </button>
+                        <button type="button" id="toggle-bgm" onclick="BgmPlayer.toggle()" class="bgm-text-toggle">🎵 BGM ON</button>
                     </div>
                 </section>
             </aside>
@@ -2779,11 +2833,40 @@
             $('waiting-title').textContent = room.title;
 
             if (room.isPrivate && room.inviteCode) {
-                $('waiting-number').innerHTML = `
-                    <span class="invite-code-line">
-                        <span class="muted">커스텀 방 · 초대 코드</span>
-                        <strong class="invite-code-badge" id="invite-code-value">${escapeHTML(room.inviteCode)}</strong>
-                    </span>`;
+                const inviteCode = room.inviteCode;
+
+                if ($('invite-code-value')?.textContent !== inviteCode) {
+                    $('waiting-number').innerHTML = `
+                        <span class="invite-code-line">
+                            <span class="muted">커스텀 방 · 초대 코드</span>
+                            <span class="invite-code-actions">
+                                <strong class="invite-code-badge" id="invite-code-value">${escapeHTML(inviteCode)}</strong>
+                                <button class="button invite-copy-button" id="copy-invite-code"
+                                    type="button" aria-label="초대 코드 복사">복사</button>
+                                <span class="invite-copy-status" id="invite-copy-status" role="status"></span>
+                            </span>
+                        </span>`;
+
+                    const status = $('invite-copy-status');
+                    let copyStatusTimer;
+
+                    $('copy-invite-code').addEventListener('click', async event => {
+                        event.stopPropagation();
+
+                        let message = '복사 완료';
+                        try {
+                            await navigator.clipboard.writeText(inviteCode);
+                        } catch {
+                            message = '복사 실패';
+                        }
+
+                        clearTimeout(copyStatusTimer);
+                        status.textContent = message;
+                        copyStatusTimer = setTimeout(() => {
+                            status.textContent = '';
+                        }, 2000);
+                    });
+                }
             } else {
                 $('waiting-number').textContent = `ROOM ${room.id}`;
             }
@@ -4015,6 +4098,7 @@
             function syncInterface() {
                 const screen = state.screen;
                 document.body.dataset.uiScreen = screen;
+                window.BgmPlayer?.setMode(screen);
                 $('online-panel').hidden = screen !== 'lobby';
                 if (screen === 'lobby') {
                     roomChat.hidden = true;
